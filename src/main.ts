@@ -3,7 +3,7 @@
 // life plus clickable hotspots. Dialog, choices and scenes come next.
 
 import { loadTextures, registerCrop, shaded, flat, hasTexture } from './textures';
-import { drawCube, proj, type Cam } from './iso';
+import { drawCube, proj, type Cam, type Cube } from './iso';
 import { buildHub } from './hub';
 import { buildBaker, buildStokeOut, buildStokeIn, buildVigil, buildReveal } from './scenes';
 import { drawEnt, makeEnt, type Ent } from './chars';
@@ -14,7 +14,7 @@ import { ensureAudio, play } from './audio';
 import { STORY, type Beat, type ActorSpec } from './story';
 
 const U = 34; // base pixels per world unit at zoom 1
-const ZOOM_MIN = 0.22;
+const ZOOM_MIN = 0.14;
 const ZOOM_MAX = 2.4;
 
 const css = `
@@ -273,7 +273,7 @@ function frame(now: number): void {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    type Job = { k: number; cube: boolean; fn: () => void };
+    type Job = { k: number; cube: boolean; c?: Cube; fn: () => void };
     const jobs: Job[] = [];
     const shadedFn = (name: string, face: 'top' | 'left' | 'right') =>
       shaded(name, face);
@@ -283,6 +283,7 @@ function frame(now: number): void {
       jobs.push({
         k: cube.x + cube.y + cube.z,
         cube: true,
+        c: cube,
         fn: () => drawCube(ctx, cam, U, cube, shadedFn),
       });
     }
@@ -295,9 +296,16 @@ function frame(now: number): void {
       });
     }
     jobs.sort((a, b) => a.k - b.k);
+    // frustum cull: on a big village most cubes are off-screen on a phone;
+    // projecting each cube centre is far cheaper than drawing it.
+    const m = 96;
     for (const j of jobs) {
       if (q.has('nocubes') && j.cube) continue;
       if (q.has('noents') && !j.cube) continue;
+      if (j.cube && j.c !== undefined) {
+        const p = proj(j.c.x + j.c.w / 2, j.c.y + j.c.d / 2, j.c.z + j.c.h / 2, U, cam);
+        if (p.sx < -m || p.sx > W + m || p.sy < -m || p.sy > H + m) continue;
+      }
       j.fn();
     }
 

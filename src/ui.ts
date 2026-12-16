@@ -161,6 +161,7 @@ export class Ui {
   showCard(c: { title: string; body: string; button: string; resume?: boolean }): void {
     this.dlg.classList.remove('show');
     this.choices.classList.remove('show');
+    this.card.classList.add('show');
     this.cardTitle.textContent = c.title;
     this.cardBody.textContent = c.body;
     this.cardBtns.textContent = '';

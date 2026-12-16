@@ -15,7 +15,7 @@ import { box, boxFaces, GRASS, type Scene } from './scene';
 import type { Cube } from './iso';
 import { makeEnt, type Ent } from './chars';
 
-const N = 26; // village grid is N x N tiles
+const N = 36; // village grid is N x N tiles
 
 type Side = 'left' | 'right' | 'top' | 'bottom';
 
@@ -249,62 +249,71 @@ export function buildHub(): Scene {
   }
   // the manor first, so the lane can be laid over its hill afterwards
   manor(cubes);
-  // 3-wide dirt streets (canon straight_01): a spine through the meeting
-  // point, a west arm, and the lane up to Stoke Moran's iron door
-  street(cubes, 11, 0, 14, 'y');
-  street(cubes, 0, 12, 10, 'x');
-  street(cubes, 18, 4, 7, 'y');
-  pathTile(cubes, 19, 3);
+  // 3-wide dirt streets (canon straight_01): a spine north-south through the
+  // meeting point, a cross east-west, and a doorstep path at the manor
+  street(cubes, 18, 2, 32, 'y');
+  street(cubes, 2, 18, 32, 'x');
+  pathTile(cubes, 20, 4);
   pathTile(cubes, 20, 3);
-  // houses in canon shapes: small 7x7 single storey, medium 13x8 and big
-  // 7x11 two storeys, all cobble-walled with log corners
-  house(cubes, 2, 2, { w: 7, d: 7, storeys: 1, corner: 'stripped_oak_log', door: 'bottom' }); // 221B
-  house(cubes, 0, 15, { w: 13, d: 8, storeys: 2, corner: 'stripped_oak_log', door: 'bottom', gable: 'z' });
-  house(cubes, 14, 11, { w: 7, d: 11, storeys: 2, corner: 'oak_log', door: 'right', gable: 'x' });
-  meetingPoint(cubes, 10, 4);
-  farm(cubes, 14, 22);
-  lamp(cubes, 9, 9);
-  lamp(cubes, 13, 9);
-  lamp(cubes, 9, 14);
-  tree(cubes, 1, 10);
-  tree(cubes, 22, 10);
-  tree(cubes, 22, 20);
-  // hay bales by the farm, flowers at the manor gate
-  box(cubes, 8, 14, 0, 1, 1, 1, 'hay_top', 'hay_side');
-  box(cubes, 9, 14, 0, 1, 1, 1, 'hay_top', 'hay_side');
+  // houses in canon shapes, spaced so no roof sits behind another: small 7x7
+  // single storey, medium 13x8 and big 7x11 two storeys, cobble walls and
+  // log corners; doors on the faces the isometric camera can see
+  house(cubes, 10, 10, { w: 7, d: 7, storeys: 1, corner: 'stripped_oak_log', door: 'right' }); // 221B
+  house(cubes, 10, 21, { w: 7, d: 7, storeys: 1, corner: 'stripped_oak_log', door: 'right' });
+  house(cubes, 21, 6, { w: 7, d: 7, storeys: 1, corner: 'stripped_oak_log', door: 'right' });
+  house(cubes, 2, 26, { w: 13, d: 8, storeys: 2, corner: 'stripped_oak_log', door: 'bottom', gable: 'z' });
+  house(cubes, 28, 20, { w: 7, d: 11, storeys: 2, corner: 'oak_log', door: 'right', gable: 'x' });
+  meetingPoint(cubes, 16, 16);
+  farm(cubes, 31, 8);
+  // the pond at the south-west, hay by the farm, flowers at the manor gate
+  for (let x = 4; x <= 6; x++) {
+    for (let y = 31; y <= 33; y++) box(cubes, x, y, -1, 1, 1, 1, 'water_still', 'water_still');
+  }
+  box(cubes, 30, 11, 0, 1, 1, 1, 'hay_top', 'hay_side');
+  box(cubes, 30, 12, 0, 1, 1, 1, 'hay_top', 'hay_side');
   box(cubes, 13, 9, 0, 1, 1, 1, 'poppy', 'poppy');
   box(cubes, 13, 7, 0, 1, 1, 1, 'dandelion', 'dandelion');
+  lamp(cubes, 16, 9);
+  lamp(cubes, 20, 9);
+  lamp(cubes, 16, 20);
+  lamp(cubes, 20, 20);
+  tree(cubes, 2, 2);
+  tree(cubes, 2, 20);
+  tree(cubes, 34, 2);
+  tree(cubes, 34, 33);
+  tree(cubes, 22, 33);
 
   const ents: Ent[] = [];
-  const farmer = makeEnt('farmer', 11, 12, 'face_base', '#7a5c3e', '#5d452e', []);
+  const farmer = makeEnt('farmer', 18, 24, 'face_base', '#7a5c3e', '#5d452e', []);
   farmer.path = [
-    [11, 12],
-    [11, 10],
-    [12, 10],
-    [11, 10],
+    [18, 24],
+    [18, 18],
+    [18, 12],
+    [18, 18],
   ];
   farmer.wp = 0;
   farmer.speed = 1.6;
-  const librarian = makeEnt('librarian', 6, 12, 'face_base', '#6b4a7c', '#4e3560', ['spectacles']);
+  const librarian = makeEnt('librarian', 6, 18, 'face_base', '#6b4a7c', '#4e3560', ['spectacles']);
   librarian.path = [
-    [6, 12],
-    [2, 12],
-    [2, 11],
+    [6, 18],
+    [12, 18],
+    [16, 18],
+    [12, 18],
   ];
   librarian.wp = 0;
   librarian.speed = 1.4;
-  const nitwit = makeEnt('nitwit', 12, 12, 'face_base', '#4e6e34', '#3a5426', []);
+  const nitwit = makeEnt('nitwit', 20, 20, 'face_base', '#4e6e34', '#3a5426', []);
   nitwit.path = [
-    [12, 12],
-    [13, 12],
-    [13, 14],
-    [12, 14],
+    [20, 20],
+    [24, 20],
+    [24, 26],
+    [20, 26],
   ];
   nitwit.wp = 0;
   nitwit.speed = 1.2;
-  const golem = makeEnt('golem', 13, 13, 'face_base', '#d8d8d8', '#b4b4b4', [], 'golem');
+  const golem = makeEnt('golem', 15, 18, 'face_base', '#d8d8d8', '#b4b4b4', [], 'golem');
   golem.scale = 1.15;
-  const cat = makeEnt('cat', 13, 11, 'face_base', '#2b2b2b', '#2b2b2b', [], 'cat');
+  const cat = makeEnt('cat', 19, 16, 'face_base', '#2b2b2b', '#2b2b2b', [], 'cat');
   cat.scale = 0.9;
   ents.push(farmer, librarian, nitwit, golem, cat);
 
@@ -313,14 +322,14 @@ export function buildHub(): Scene {
     cubes,
     ents,
     sky: ['#8cb9ff', '#cfe4ff'],
-    center: [12, 11, 0],
+    center: [18, 17, 0],
     zoom: 0.8,
     bounds: [0, 0, N, N],
     hotspots: [
       {
         id: '221b',
-        x: 5,
-        y: 8.5,
+        x: 13,
+        y: 13,
         z: 4,
         label: 'No. 221B, Baker Lane',
         blurb:
@@ -339,8 +348,8 @@ export function buildHub(): Scene {
       },
       {
         id: 'well',
-        x: 11.5,
-        y: 5.5,
+        x: 17.5,
+        y: 17.5,
         z: 3,
         label: 'The village bell',
         blurb:
