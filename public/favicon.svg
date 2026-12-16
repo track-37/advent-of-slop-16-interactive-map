@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- isometric grass block: dirt cube, green top, grass strip over the top edges -->
+  <polygon points="16,3 29,9.5 16,16 3,9.5" fill="#7cbd6b"/>
+  <polygon points="3,9.5 16,16 16,29 3,22.5" fill="#8a5a3b"/>
+  <polygon points="29,9.5 16,16 16,29 29,22.5" fill="#6e452c"/>
+  <polygon points="3,9.5 16,16 16,19.5 3,13" fill="#7cbd6b"/>
+  <polygon points="29,9.5 16,16 16,19.5 29,13" fill="#5ea04f"/>
+</svg>
