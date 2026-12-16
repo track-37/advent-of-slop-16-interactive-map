@@ -98,6 +98,76 @@ export function buildStokeOut(): Scene {
   };
 }
 
+export function buildVigil(): Scene {
+  const cubes: Cube[] = [];
+  // Julia's room, the danger room, at night: same bones as the day scene but
+  // lit by one candle, because "we must sit without light" — the candle is
+  // Holmes's, turned down, not Watson's.
+  room(cubes, 0, 0, 6, 5, 'dark_oak_planks', 'stone_bricks', (x, y, z) => {
+    if (y === 0 && x === 3 && z >= 1 && z <= 2) {
+      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' } };
+    }
+    return null;
+  });
+  box(cubes, 0, 3, 0, 2, 1, 1, 'red_wool', 'red_wool');
+  box(cubes, 0, 2, 0, 1, 1, 1, 'white_wool', 'white_wool');
+  box(cubes, 2, 2, 2, 1, 1, 1, 'iron_chain', 'iron_chain');
+  box(cubes, 2, 2, 1, 1, 1, 1, 'iron_chain', 'iron_chain');
+  box(cubes, 2, 2, 3, 1, 1, 1, 'dark_oak_log', 'dark_oak_log');
+  // the candle table Holmes and Watson keep beside them
+  box(cubes, 4, 4, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
+  box(cubes, 4, 4, 1, 1, 1, 1, 'torch', 'torch');
+  // Watson's chair
+  box(cubes, 4, 2, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
+  return {
+    id: 'vigil',
+    cubes,
+    ents: [],
+    sky: ['#05070f', '#101527'],
+    center: [3, 2, 0],
+    zoom: 1.6,
+    hotspots: [],
+    night: true,
+    lights: [
+      { x: 4.5, y: 4.5, z: 1.6, r: 3.4, color: '#ffb45e' },
+      { x: 2.0, y: 3.0, z: 1.0, r: 1.8, color: '#5a6a9a' },
+    ],
+    bounds: [0, -1, 6, 5],
+  };
+}
+
+export function buildReveal(): Scene {
+  const cubes: Cube[] = [];
+  // Dr. Roylot's room: the dark lantern, the iron safe ajar, the milk saucer,
+  // and the man in his dressing gown who is not looking at any of it.
+  room(cubes, 0, 0, 6, 5, 'dark_oak_planks', 'stone_bricks', (x, y, z) => {
+    if (y === 0 && x === 3 && z >= 1 && z <= 2) {
+      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' } };
+    }
+    return null;
+  });
+  box(cubes, 2, 2, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
+  box(cubes, 2, 2, 1, 1, 1, 1, 'lantern', 'lantern');
+  // the safe with its door ajar
+  box(cubes, 5, 0, 0, 1, 1, 1, 'iron_block', 'iron_block');
+  box(cubes, 5, 0, 1, 1, 1, 1, 'iron_trapdoor', 'iron_trapdoor');
+  // the chair he sits in, and the saucer of milk behind him by the safe
+  box(cubes, 4, 3, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
+  box(cubes, 5, 1, 0, 1, 1, 1, 'white_wool', 'white_wool');
+  return {
+    id: 'reveal',
+    cubes,
+    ents: [],
+    sky: ['#05070f', '#101527'],
+    center: [3, 2, 0],
+    zoom: 1.6,
+    hotspots: [],
+    night: true,
+    lights: [{ x: 2.5, y: 2.5, z: 1.6, r: 3.6, color: '#ffd27a' }],
+    bounds: [0, -1, 6, 5],
+  };
+}
+
 export function buildStokeIn(): Scene {
   const cubes: Cube[] = [];
   // Helen's room: dark oak floor, stone brick walls; the ventilator is a

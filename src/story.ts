@@ -30,6 +30,8 @@ export interface ActorSpec {
   acc?: Accessory[];
   kind?: 'villager' | 'snake' | 'item';
   scale?: number;
+  /** ground height: a snake coiled on a head sits at z ≈ 2. */
+  z?: number;
 }
 
 export interface Beat {
@@ -75,9 +77,10 @@ const ROYLOTT: ActorSpec = {
   id: 'roylott',
   x: 4.6,
   y: 1.8,
-  face: 'face_cleric',
+  face: 'face_base',
   robe: '#6b4a7c',
   dark: '#4e3560',
+  acc: ['spectacles'],
 };
 
 function at(a: ActorSpec, x: number, y: number): ActorSpec {
@@ -439,5 +442,184 @@ export const STORY: Record<string, Beat> = {
       ],
     },
     next: 'vigil',
+  },
+
+  vigil: {
+    id: 'vigil',
+    scene: 'vigil',
+    actors: [at(HOLMES, 1.6, 3.4), at(WATSON, 4.3, 2.6)],
+    lines: [
+      {
+        who: NARR,
+        text: 'Twelve, one, two, three. The quarters boom over a village that sleeps. In the danger room the shutters are closed and nobody sits with a light.',
+      },
+      {
+        who: NARR,
+        text: 'From outside: a night-bird; once at the window a long drawn catlike whine. The cheetah is at liberty.',
+        sfx: 'hiss',
+      },
+      {
+        who: NARR,
+        text: 'Then a momentary gleam of light up in the direction of the ventilator, and a strong smell of burning oil and heated metal. The doctor has lit his dark lantern.',
+      },
+      {
+        who: NARR,
+        text: 'And then, very gentle, soothing: a sound like a small jet of steam escaping from a kettle. The instant that we heard it—',
+        sfx: 'hiss',
+      },
+    ],
+    choice: {
+      prompt: 'Holmes moves:',
+      options: [
+        {
+          label: 'Strike the match and lash at the cord with the cane',
+          ok: true,
+          lines: [
+            {
+              who: NARR,
+              text: 'The match flares; the cane lashes furiously at the bell-pull that rings nothing. “You see it, Watson? You see it?” — and in the glare: nothing yet, but the cord is moving.',
+              sfx: 'sting',
+            },
+            {
+              who: NARR,
+              text: 'A low, clear whistle. Then the most horrible cry: a hoarse yell of pain and fear and anger, that raises the sleepers down in the village.',
+              sfx: 'whistle',
+            },
+            {
+              who: 'Holmes',
+              text: 'It means that it is all over. Take your pistol, and we will enter Dr. Roylott’s room.',
+            },
+          ],
+        },
+        {
+          label: 'Hold still: let it come down and see its face',
+          lines: [
+            {
+              who: NARR,
+              text: 'You wait. The hissing reaches the pillow of the bolted bed, stops… then the soft scrape of scales going back up the cord, unhurt.',
+              sfx: 'hiss',
+            },
+            {
+              who: NARR,
+              text: 'From the next room: a lamp dropped, a cry, and silence. Roylott is dead — and the safe is open, the band unaccounted for. The village will say what it likes; Holmes will say nothing.',
+              sfx: 'sting',
+            },
+            { who: 'Holmes', text: '(quietly) Waiting taught us nothing tonight, Watson. Strike the match.' },
+          ],
+        },
+      ],
+    },
+    next: 'reveal',
+  },
+
+  reveal: {
+    id: 'reveal',
+    scene: 'reveal',
+    actors: [
+      {
+        id: 'roylott',
+        x: 4.2,
+        y: 2.6,
+        face: 'face_base',
+        robe: '#b9b9b9',
+        dark: '#8f8f8f',
+        acc: ['spectacles'],
+      },
+      {
+        id: 'band',
+        x: 4.2,
+        y: 2.6,
+        z: 2.05,
+        face: 'face_base',
+        robe: '#d8c24a',
+        dark: '#7a5a20',
+        kind: 'snake',
+        scale: 0.55,
+      },
+      {
+        id: 'milk',
+        x: 5.2,
+        y: 1.2,
+        z: 1.05,
+        face: 'milk_bucket',
+        robe: '#ffffff',
+        dark: '#ffffff',
+        kind: 'item',
+        scale: 0.5,
+      },
+      at(HOLMES, 1.8, 3.2),
+      at(WATSON, 4.6, 4.8),
+    ],
+    lines: [
+      {
+        who: NARR,
+        text: 'Roylot’s room: a dark lantern on the table, its shutter half open, a brilliant beam upon the iron safe — door ajar. The doctor sits in his grey dressing gown, red slippers, the short stock with the long lash across his lap, chin cocked, eyes fixed on the corner of the ceiling.',
+        sfx: 'click',
+      },
+      {
+        who: NARR,
+        text: 'Round his brow is a peculiar yellow band with brownish speckles, bound tightly, as it were.',
+      },
+      { who: 'Holmes', text: 'The band! The speckled band!', sfx: 'hiss' },
+      {
+        who: NARR,
+        text: 'He makes neither sound nor motion. Then the headgear begins to move: there rears from among his hair the squat diamond-shaped head and the puffed neck of a loathsome serpent.',
+      },
+      {
+        who: 'Holmes',
+        text: 'The swamp adder. The deadliest snake in India. He has died within ten seconds of being bitten.',
+      },
+    ],
+    choice: {
+      prompt: 'How much of the truth does Holmes tell the inquest?',
+      options: [
+        {
+          label: 'Tell it all: motive, milk, whistle, safe, ventilator, cord',
+          lines: [
+            {
+              who: NARR,
+              text: 'The constables write it down; Helen hears it in the village by nightfall: every ugly word, her sister’s name among them.',
+            },
+            {
+              who: 'Holmes',
+              text: '(later, to Watson) I spared her the last of it. Grief is not a subject for the coroner’s court.',
+            },
+          ],
+        },
+        {
+          label: 'Tell them enough: an indiscreet man and his pet; spare the girl the motive',
+          ok: true,
+          lines: [
+            {
+              who: NARR,
+              text: 'The inquest rules that Dr. Grimesby Roylott met his fate while indiscreetly playing with a dangerous pet. Holmes does not tell the police the whole of it.',
+              sfx: 'chime',
+            },
+            {
+              who: 'Holmes',
+              text: 'He kept the adder in the safe by day and fed it milk on the saucer beside it; the whistle was its recall; the ventilator and the cord were its road. I will not write the rest for the police, Watson. Some truths are for the dead man only.',
+            },
+          ],
+          journal:
+            'Resolution: the band is a swamp adder, trained by whistle, milk-fed, travelling ventilator and cord; Roylott dies of his own pet; Helen keeps her inheritance and her quiet.',
+        },
+      ],
+    },
+    next: 'epilogue',
+  },
+
+  epilogue: {
+    id: 'epilogue',
+    scene: 'none',
+    lines: [],
+    card: {
+      title: 'Case closed',
+      body:
+        'The Adventure of the Speckled Band, played out in a Minecraft village: the will, the ' +
+        'repairs, the dead cord, the bolted bed, the ventilator, the milk saucer, and one yellow ' +
+        'band with brownish speckles. After A. C. Doyle, 1892 — the whole original tale lives in ' +
+        'research/speckled-band.txt beside this game.',
+      button: 'Back to the village',
+    },
   },
 };

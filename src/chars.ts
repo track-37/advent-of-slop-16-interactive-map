@@ -12,6 +12,7 @@ export type Accessory =
   | 'mustache'
   | 'dress'
   | 'apron'
+  | 'spectacles'
   | 'none';
 
 export interface Ent {
@@ -168,6 +169,12 @@ export function drawEnt(
     } else if (a === 'mustache') {
       ctx.fillStyle = '#4a3524';
       ctx.fillRect(-0.25 * s, hy + 0.74 * s, 0.5 * s, 0.12 * s);
+    } else if (a === 'spectacles') {
+      // canon: the librarian's spectacles ride on the eye row of the face
+      ctx.fillStyle = '#2b2b2b';
+      ctx.fillRect(hx + 0.1 * hs, hy + 0.44 * hs, 0.24 * hs, 0.18 * hs);
+      ctx.fillRect(hx + 0.62 * hs, hy + 0.44 * hs, 0.24 * hs, 0.18 * hs);
+      ctx.fillRect(hx + 0.34 * hs, hy + 0.5 * hs, 0.28 * hs, 0.06 * hs);
     }
   }
   ctx.restore();

@@ -2,16 +2,16 @@
 // story engine that hangs off it. Round 2 ships the hub map: ambient village
 // life plus clickable hotspots. Dialog, choices and scenes come next.
 
-import { loadTextures, registerCrop, shaded, flat } from './textures';
+import { loadTextures, registerCrop, shaded, flat, hasTexture } from './textures';
 import { drawCube, proj, type Cam } from './iso';
 import { buildHub } from './hub';
-import { buildBaker, buildStokeOut, buildStokeIn } from './scenes';
+import { buildBaker, buildStokeOut, buildStokeIn, buildVigil, buildReveal } from './scenes';
 import { drawEnt, makeEnt, type Ent } from './chars';
 import type { Scene, Hotspot } from './scene';
 import { Engine } from './engine';
 import { Ui } from './ui';
 import { ensureAudio, play } from './audio';
-import type { Beat, ActorSpec } from './story';
+import { STORY, type Beat, type ActorSpec } from './story';
 
 const U = 34; // base pixels per world unit at zoom 1
 const ZOOM_MIN = 0.45;
@@ -124,14 +124,15 @@ const builders: Record<string, () => Scene> = {
   baker: buildBaker,
   'stoke-out': buildStokeOut,
   'stoke-in': buildStokeIn,
-  vigil: buildStokeIn, // round 4: dedicated night scene
-  reveal: buildStokeIn, // round 4: Dr. Roylot's room
+  vigil: buildVigil,
+  reveal: buildReveal,
 };
 
 function actorsToEnts(actors: readonly ActorSpec[]): Ent[] {
   return actors.map((a) => {
     const e = makeEnt(a.id, a.x, a.y, a.face, a.robe, a.dark, a.acc ?? [], a.kind ?? 'villager');
     e.scale = a.scale ?? 1;
+    e.z = a.z ?? 0;
     return e;
   });
 }
@@ -200,6 +201,10 @@ const engine = new Engine({
 
 // ---- ambient simulation -------------------------------------------------
 function stepEnt(e: Ent, dt: number): void {
+  if (e.kind === 'snake' || e.kind === 'item') {
+    e.anim += dt;
+    return;
+  }
   if (e.kind !== 'villager' || e.path === undefined || e.speed === 0) return;
   const path = e.path;
   const wp = path[e.wp === undefined ? 0 : e.wp % path.length];
@@ -226,7 +231,11 @@ function collectNames(sc: Scene): string[] {
       if (t !== undefined) names.add(t);
     }
   }
-  // ent faces are registered crops cut from the skins in boot(), not files
+  // ent faces: 'face_*' are registered crops cut from the skins in boot();
+  // anything else (item sprites like the milk bucket) is a plain file.
+  for (const e of sc.ents) {
+    if (!e.face.startsWith('face_')) names.add(e.face);
+  }
   return [...names];
 }
 
@@ -279,6 +288,8 @@ function frame(now: number): void {
     jobs.sort((a, b) => a.k - b.k);
     for (const j of jobs) j.fn();
 
+    if (current.night === true) drawNight();
+
     // hotspot markers: a bobbing emerald, MC-style
     const t = now / 1000;
     current.hotspots.forEach((h, i) => {
@@ -304,6 +315,56 @@ function frame(now: number): void {
     (window as unknown as Record<string, unknown>).lastFrameError =
       err instanceof Error ? err.stack : String(err);
   }
+}
+
+// Night: a darkness sheet with radial holes punched where the lights are,
+// plus a warm glow laid back over each hole. Composited offscreen so the
+// punch never erases the scene beneath.
+let nightCv: HTMLCanvasElement | null = null;
+function drawNight(): void {
+  if (nightCv === null) nightCv = document.createElement('canvas');
+  const ow = Math.max(1, Math.round(W * dpr));
+  const oh = Math.max(1, Math.round(H * dpr));
+  if (nightCv.width !== ow || nightCv.height !== oh) {
+    nightCv.width = ow;
+    nightCv.height = oh;
+  }
+  const n = nightCv.getContext('2d');
+  if (n === null) return;
+  const lights = current.lights ?? [];
+  n.setTransform(dpr, 0, 0, dpr, 0, 0);
+  n.clearRect(0, 0, W, H);
+  n.fillStyle = 'rgba(6, 9, 24, 0.82)';
+  n.fillRect(0, 0, W, H);
+  n.globalCompositeOperation = 'destination-out';
+  for (const li of lights) {
+    const p = proj(li.x, li.y, li.z, U, cam);
+    const rad = li.r * U * cam.zoom;
+    const gr = n.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, rad);
+    gr.addColorStop(0, 'rgba(0,0,0,0.95)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    n.fillStyle = gr;
+    n.beginPath();
+    n.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+    n.fill();
+  }
+  n.globalCompositeOperation = 'lighter';
+  for (const li of lights) {
+    const p = proj(li.x, li.y, li.z, U, cam);
+    const rad = li.r * U * cam.zoom;
+    const gr = n.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, rad);
+    gr.addColorStop(0, `${li.color}2e`);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    n.fillStyle = gr;
+    n.beginPath();
+    n.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+    n.fill();
+  }
+  n.globalCompositeOperation = 'source-over';
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(nightCv, 0, 0);
+  ctx.restore();
 }
 
 // ---- input ----------------------------------------------------------------
@@ -434,6 +495,12 @@ async function boot(): Promise<void> {
   for (const mk of Object.values(builders)) {
     for (const n of collectNames(mk())) all.add(n);
   }
+  // story actors' sprites (the milk bucket) live on the beats, not the scenes
+  for (const b of Object.values(STORY)) {
+    for (const a of b.actors ?? []) {
+      if (!a.face.startsWith('face_')) all.add(a.face);
+    }
+  }
   // the face crops are cut from the full skins, so those must load too
   all.add('villager_base');
   all.add('villager_librarian');
@@ -469,6 +536,18 @@ async function boot(): Promise<void> {
   },
   advance(): void {
     engine.advance();
+  },
+  setZoom(z: number): void {
+    cam.zoom = Math.min(Math.max(z, ZOOM_MIN), ZOOM_MAX);
+  },
+  hasTex(n: string): boolean {
+    return hasTexture(n);
+  },
+  ents(): Array<{ id: string; sx: number; sy: number }> {
+    return current.ents.map((e) => {
+      const p = proj(e.x, e.y, e.z, U, cam);
+      return { id: e.id, sx: p.sx, sy: p.sy };
+    });
   },
   pick(i: number): void {
     engine.pick(i);

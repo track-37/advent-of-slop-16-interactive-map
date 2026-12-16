@@ -190,7 +190,7 @@ export function buildHub(): Scene {
   ];
   farmer.wp = 0;
   farmer.speed = 1.6;
-  const librarian = makeEnt('librarian', 5, 9, 'face_librarian', '#6b4a7c', '#4e3560', []);
+  const librarian = makeEnt('librarian', 5, 9, 'face_base', '#6b4a7c', '#4e3560', ['spectacles']);
   librarian.path = [
     [5, 9],
     [9, 9],
