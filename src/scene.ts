@@ -1,0 +1,72 @@
+// Scene model + small builders shared by every diorama.
+
+import type { Cube } from './iso';
+import type { Ent } from './chars';
+
+export interface Hotspot {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  label: string;
+  blurb: string;
+  /** Story scene this hotspot leads to; undefined = flavour only. */
+  scene?: string;
+}
+
+export interface Light {
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  color: string;
+}
+
+export interface Scene {
+  id: string;
+  cubes: Cube[];
+  ents: Ent[];
+  sky: [string, string];
+  /** World point the camera centres on when the scene opens. */
+  center: [number, number, number];
+  zoom: number;
+  hotspots: Hotspot[];
+  night?: boolean;
+  lights?: Light[];
+  bounds: [number, number, number, number]; // x0 y0 x1 y1 of walkable world
+}
+
+/** Push a box: one texture on top, one on both visible sides. */
+export function box(
+  out: Cube[],
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  top: string,
+  side: string,
+): void {
+  out.push({ x, y, z, w, d, h, tex: { top, left: side, right: side } });
+}
+
+/** Push a box with a distinct texture per visible face. */
+export function boxFaces(
+  out: Cube[],
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  tex: { top?: string; left?: string; right?: string },
+): void {
+  out.push({ x, y, z, w, d, h, tex });
+}
+
+export const GRASS: { top: string; left: string; right: string } = {
+  top: 'grass_top',
+  left: 'grass_side',
+  right: 'grass_side',
+};
