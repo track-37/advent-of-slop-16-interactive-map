@@ -543,6 +543,9 @@ async function boot(): Promise<void> {
   hasTex(n: string): boolean {
     return hasTexture(n);
   },
+  exitStory(): void {
+    engine.exit();
+  },
   ents(): Array<{ id: string; sx: number; sy: number }> {
     return current.ents.map((e) => {
       const p = proj(e.x, e.y, e.z, U, cam);
