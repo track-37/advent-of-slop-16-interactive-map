@@ -10,8 +10,9 @@ that autosaves, so the case can be resumed.
 
 ## Playing it
 
-The hub is the interactive map: a plains village with No. 221B, the well, the farm and the
-stone manor of Stoke Moran on its hill. Click a place marked with a bobbing emerald to walk
+The hub is the interactive map: a plains village with No. 221B, the meeting point with its
+bell and wool awning, the farm and the stone manor of Stoke Moran on its hill. House shapes
+follow the real generation templates decoded from the client jar's village structure NBT. Click a place marked with a bobbing emerald to walk
 there. The story runs in eight beats across five scenes (Baker Lane, the manor lawn, Julia's
 room by day and by night, and Dr. Roylott's room at the end), with an all-synth score: the
 villager hmm, the low whistle, the adder's hiss, the bell.

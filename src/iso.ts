@@ -84,7 +84,11 @@ export function drawCube(
     const img = shaded(texName, faceKey);
     if (img === null) return;
     ctx.save();
-    ctx.setTransform(e1x, e1y, e2x, e2y, ox, oy);
+    // transform (compose), NOT setTransform (replace): the caller's transform
+    // carries the device-pixel-ratio scale, and wiping it would draw every
+    // face at 1/dpr size around the origin — invisible on dsf=1, catastrophic
+    // on phones.
+    ctx.transform(e1x, e1y, e2x, e2y, ox, oy);
     ctx.drawImage(img, 0, 0, 1, 1);
     ctx.restore();
   };

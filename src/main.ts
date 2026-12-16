@@ -14,7 +14,7 @@ import { ensureAudio, play } from './audio';
 import { STORY, type Beat, type ActorSpec } from './story';
 
 const U = 34; // base pixels per world unit at zoom 1
-const ZOOM_MIN = 0.45;
+const ZOOM_MIN = 0.22;
 const ZOOM_MAX = 2.4;
 
 const css = `
@@ -79,9 +79,15 @@ resize();
 
 function centerCam(sc: Scene, zoom: number): void {
   const [cx, cy, cz] = sc.center;
-  cam.zoom = zoom;
-  cam.x = W / 2 - (cx - cy) * U * zoom;
-  cam.y = H / 2 - ((cx + cy) * 0.5 - cz) * U * zoom;
+  // fit the scene's footprint to the viewport so narrow phones see the whole
+  // village, centred, instead of an off-left slice of it
+  const [x0, y0, x1, y1] = sc.bounds;
+  const spanX = (x1 - x0) + (y1 - y0);
+  const spanY = spanX / 2 + 9; // diamond height plus structure headroom
+  const fit = Math.min(W / (spanX * U), H / (spanY * U)) * 0.95;
+  cam.zoom = Math.min(Math.max(Math.min(zoom, fit), ZOOM_MIN), ZOOM_MAX);
+  cam.x = W / 2 - (cx - cy) * U * cam.zoom;
+  cam.y = H / 2 - ((cx + cy) * 0.5 - cz) * U * cam.zoom;
 }
 centerCam(current, current.zoom);
 
@@ -267,14 +273,16 @@ function frame(now: number): void {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    type Job = { k: number; fn: () => void };
+    type Job = { k: number; cube: boolean; fn: () => void };
     const jobs: Job[] = [];
     const shadedFn = (name: string, face: 'top' | 'left' | 'right') =>
       shaded(name, face);
+    const q = new URLSearchParams(location.search);
     for (const c of current.cubes) {
       const cube = c;
       jobs.push({
         k: cube.x + cube.y + cube.z,
+        cube: true,
         fn: () => drawCube(ctx, cam, U, cube, shadedFn),
       });
     }
@@ -282,11 +290,70 @@ function frame(now: number): void {
       const ent = e;
       jobs.push({
         k: ent.x + ent.y + ent.z + 0.5,
+        cube: false,
         fn: () => drawEnt(ctx, cam, U, ent),
       });
     }
     jobs.sort((a, b) => a.k - b.k);
-    for (const j of jobs) j.fn();
+    for (const j of jobs) {
+      if (q.has('nocubes') && j.cube) continue;
+      if (q.has('noents') && !j.cube) continue;
+      j.fn();
+    }
+
+    (window as unknown as Record<string, unknown>).__probe = {
+      cam: { ...cam },
+      U,
+      W,
+      H,
+      dpr,
+      cw: canvas.width,
+      ch: canvas.height,
+      clientW: canvas.clientWidth,
+      clientH: canvas.clientHeight,
+      golem: proj(10, 10, 0, U, cam),
+      corner: proj(0, 0, 0, U, cam),
+      cubeCount: current.cubes.length,
+    };
+
+    if (location.search.includes('debug')) {
+      // grid at known CSS coords: every 100px, labelled at 0/200/400/600
+      ctx.strokeStyle = 'rgba(255,0,255,0.55)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#ff00ff';
+      ctx.font = '16px monospace';
+      for (let gx = 0; gx <= W; gx += 100) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+        if (gx % 200 === 0) ctx.fillText(String(gx), gx + 2, 100);
+      }
+      for (let gy = 0; gy <= H; gy += 100) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+        if (gy % 200 === 0) ctx.fillText(String(gy), 4, gy + 16);
+      }
+      ctx.strokeStyle = '#ff00ff';
+      ctx.lineWidth = 2;
+      for (const [wx, wy, wz] of [
+        [0, 0, 0],
+        [20, 20, 0],
+        [0, 20, 0],
+        [20, 0, 0],
+        [10, 10, 0],
+      ] as Array<[number, number, number]>) {
+        const q = proj(wx, wy, wz, U, cam);
+        ctx.beginPath();
+        ctx.moveTo(q.sx - 12, q.sy);
+        ctx.lineTo(q.sx + 12, q.sy);
+        ctx.moveTo(q.sx, q.sy - 12);
+        ctx.lineTo(q.sx, q.sy + 12);
+        ctx.stroke();
+      }
+    }
 
     if (current.night === true) drawNight();
 
