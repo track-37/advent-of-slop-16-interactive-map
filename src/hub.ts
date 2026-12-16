@@ -96,9 +96,9 @@ function well(out: Cube[], x0: number, y0: number): void {
   box(out, x0, y0, 3, 3, 1, 1, 'oak_planks', 'oak_log');
 }
 
-function manor(out: Cube[]): void {
-  const x0 = 13;
-  const y0 = 1;
+export function manor(out: Cube[], x0in?: number, y0in?: number): void {
+  const x0 = x0in ?? 13;
+  const y0 = y0in ?? 1;
   // hill: stone plateau stepping up from the grass
   box(out, x0 - 2, y0 - 1, -1, 10, 9, 1, 'grass_top', 'grass_side');
   box(out, x0 - 1, y0, 0, 8, 7, 1, 'stone_bricks', 'stone_bricks');

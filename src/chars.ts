@@ -16,7 +16,7 @@ export type Accessory =
 
 export interface Ent {
   id: string;
-  kind: 'villager' | 'golem' | 'cat';
+  kind: 'villager' | 'golem' | 'cat' | 'item' | 'snake';
   x: number;
   y: number;
   z: number; // ground height under the feet
@@ -72,6 +72,21 @@ export function drawEnt(
   }
   if (e.kind === 'golem') {
     drawGolem(ctx, s);
+    ctx.restore();
+    return;
+  }
+  if (e.kind === 'item') {
+    const img = flat(e.face);
+    const b = Math.sin(e.anim * 3) * 0.06 * s;
+    if (img !== null) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, -0.35 * s, -0.9 * s + b, 0.7 * s, 0.7 * s);
+    }
+    ctx.restore();
+    return;
+  }
+  if (e.kind === 'snake') {
+    drawSnake(ctx, s, e.anim);
     ctx.restore();
     return;
   }
@@ -156,6 +171,53 @@ export function drawEnt(
     }
   }
   ctx.restore();
+}
+
+// The speckled band itself: a squat diamond-headed, puffed-necked adder in
+// yellow with brownish speckles — Doyle's description, drawn blocky-cartoon.
+function drawSnake(ctx: CanvasRenderingContext2D, s: number, t: number): void {
+  const segs = 9;
+  for (let i = segs - 1; i >= 0; i--) {
+    const ph = t * 3 + i * 0.8;
+    const x = (i - segs / 2) * 0.24 * s;
+    const y = -0.12 * s + Math.sin(ph) * 0.06 * s;
+    const r = (0.1 + (segs - i) * 0.012) * s;
+    ctx.fillStyle = i === 0 ? '#c9b23c' : '#d8c24a';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * 0.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (i % 2 === 0) {
+      ctx.fillStyle = '#7a5a20';
+      ctx.beginPath();
+      ctx.arc(x + 0.03 * s, y - 0.02 * s, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // puffed neck + diamond head at the front (right end)
+  const hx = (segs / 2 - 1) * 0.24 * s;
+  const hy = -0.12 * s + Math.sin(t * 3) * 0.06 * s;
+  ctx.fillStyle = '#bfa838';
+  ctx.beginPath();
+  ctx.ellipse(hx - 0.1 * s, hy, 0.16 * s, 0.14 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c9b23c';
+  ctx.beginPath();
+  ctx.moveTo(hx + 0.22 * s, hy);
+  ctx.lineTo(hx + 0.02 * s, hy - 0.12 * s);
+  ctx.lineTo(hx - 0.14 * s, hy);
+  ctx.lineTo(hx + 0.02 * s, hy + 0.12 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2b2b2b';
+  ctx.fillRect(hx + 0.02 * s, hy - 0.06 * s, 0.05 * s, 0.04 * s);
+  ctx.fillRect(hx + 0.02 * s, hy + 0.02 * s, 0.05 * s, 0.04 * s);
+  // tongue flick
+  ctx.strokeStyle = '#d43d3d';
+  ctx.lineWidth = 0.03 * s;
+  ctx.beginPath();
+  ctx.moveTo(hx + 0.2 * s, hy);
+  ctx.lineTo(hx + (0.3 + (Math.sin(t * 7) > 0 ? 0.06 : 0)) * s, hy);
+  ctx.stroke();
 }
 
 function drawCat(ctx: CanvasRenderingContext2D, s: number): void {

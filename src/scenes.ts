@@ -1,0 +1,133 @@
+// Interior dioramas: 221B Baker Lane and the rooms of Stoke Moran.
+// Rooms are cutaway isometric boxes: only the two back walls are drawn so
+// the camera can always see in (the classic iso-room trick).
+
+import { box, boxFaces, type Scene } from './scene';
+import type { Cube } from './iso';
+import { manor } from './hub';
+
+/** Cutaway room: floor + two back walls, optional per-tile wall swaps. */
+function room(
+  out: Cube[],
+  x0: number,
+  y0: number,
+  w: number,
+  d: number,
+  floor: string,
+  wall: string,
+  swap?: (x: number, y: number, z: number) => Cube | null,
+): void {
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < d; y++) {
+      box(out, x0 + x, y0 + y, -1, 1, 1, 1, floor, floor);
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    for (let z = 0; z < 3; z++) {
+      const c = swap?.(x0 + x, y0, z);
+      if (c !== null && c !== undefined) out.push(c);
+      else box(out, x0 + x, y0, z, 1, 1, 1, wall, wall);
+    }
+  }
+  for (let y = 1; y < d; y++) {
+    for (let z = 0; z < 3; z++) {
+      const c = swap?.(x0, y0 + y, z);
+      if (c !== null && c !== undefined) out.push(c);
+      else box(out, x0, y0 + y, z, 1, 1, 1, wall, wall);
+    }
+  }
+}
+
+export function buildBaker(): Scene {
+  const cubes: Cube[] = [];
+  room(cubes, 0, 0, 7, 6, 'oak_planks', 'oak_planks', (x, y, z) => {
+    // back wall (y = 0): bookshelves, a window, the fireplace
+    if (y === 0 && z >= 1 && z <= 2) {
+      if (x >= 2 && x <= 4) {
+        return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'oak_planks', left: 'bookshelf', right: 'bookshelf' } };
+      }
+      if (x === 5 && z === 1) {
+        return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'oak_planks', left: 'glass', right: 'glass' } };
+      }
+      if (x === 0 && z === 1) {
+        return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'glowstone', left: 'glowstone', right: 'glowstone' } };
+      }
+    }
+    if (y === 0 && z === 0 && x === 0) {
+      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobblestone', left: 'cobblestone', right: 'cobblestone' } };
+    }
+    return null;
+  });
+  // Holmes's desk: a lectern with the case papers on it
+  box(cubes, 5, 2, 0, 1, 1, 1, 'lectern_top', 'lectern_sides');
+  // a second chair-ish block and the violin corner
+  box(cubes, 2, 4, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
+  box(cubes, 5, 4, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
+  return {
+    id: 'baker',
+    cubes,
+    ents: [],
+    sky: ['#2a2118', '#4a3a28'],
+    center: [3, 3, 0],
+    zoom: 1.5,
+    hotspots: [],
+    bounds: [0, 0, 7, 6],
+  };
+}
+
+export function buildStokeOut(): Scene {
+  const cubes: Cube[] = [];
+  for (let x = 10; x < 20; x++) {
+    for (let y = 0; y < 9; y++) {
+      box(cubes, x, y, -1, 1, 1, 1, 'grass_top', 'grass_side');
+    }
+  }
+  for (let i = 10; i < 16; i++) box(cubes, i, 7, -1, 1, 1, 1, 'dirt_path_top', 'dirt_path_side');
+  manor(cubes, 13, 1);
+  box(cubes, 12, 6, 0, 1, 1, 1, 'poppy', 'poppy');
+  box(cubes, 11, 5, 0, 1, 1, 1, 'dandelion', 'dandelion');
+  return {
+    id: 'stoke-out',
+    cubes,
+    ents: [],
+    sky: ['#8cb9ff', '#cfe4ff'],
+    center: [15, 4, 1],
+    zoom: 1.2,
+    hotspots: [],
+    bounds: [10, 0, 20, 9],
+  };
+}
+
+export function buildStokeIn(): Scene {
+  const cubes: Cube[] = [];
+  // Helen's room: dark oak floor, stone brick walls; the ventilator is a
+  // cobwebbed hole in the back wall, the bell cord hangs from a beam.
+  room(cubes, 0, 0, 6, 5, 'dark_oak_planks', 'stone_bricks', (x, y, z) => {
+    if (y === 0 && x === 3 && z >= 1 && z <= 2) {
+      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' } };
+    }
+    return null;
+  });
+  // the bolted bed: red wool blanket, white wool pillow
+  box(cubes, 0, 3, 0, 2, 1, 1, 'red_wool', 'red_wool');
+  box(cubes, 0, 2, 0, 1, 1, 1, 'white_wool', 'white_wool');
+  // bell cord: iron chain from the beam, connecting to nothing
+  box(cubes, 2, 2, 2, 1, 1, 1, 'iron_chain', 'iron_chain');
+  box(cubes, 2, 2, 1, 1, 1, 1, 'iron_chain', 'iron_chain');
+  // through the hole: Roylot's room with the safe and the milk saucer
+  box(cubes, 3, -1, 0, 1, 1, 1, 'dark_oak_planks', 'dark_oak_planks');
+  box(cubes, 3, -1, 1, 1, 1, 1, 'iron_block', 'iron_trapdoor');
+  box(cubes, 4, -1, 0, 1, 1, 1, 'dark_oak_planks', 'dark_oak_planks');
+  // wall beam the cord hangs from
+  box(cubes, 2, 2, 3, 1, 1, 1, 'dark_oak_log', 'dark_oak_log');
+  return {
+    id: 'stoke-in',
+    cubes,
+    ents: [],
+    sky: ['#2a2118', '#4a3a28'],
+    center: [3, 2, 0],
+    zoom: 1.6,
+    hotspots: [],
+    bounds: [0, -1, 6, 5],
+  };
+}

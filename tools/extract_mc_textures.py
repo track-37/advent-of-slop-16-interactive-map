@@ -66,6 +66,7 @@ WANTED = {
     BLOCK + "wheat_stage7.png": "wheat.png",
     BLOCK + "oak_leaves.png": "leaves.png",
     BLOCK + "white_wool.png": "white_wool.png",
+    BLOCK + "red_wool.png": "red_wool.png",
     BLOCK + "bookshelf.png": "bookshelf.png",
     BLOCK + "lectern_front.png": "lectern_front.png",
     BLOCK + "lectern_top.png": "lectern_top.png",

@@ -5,8 +5,13 @@
 import { loadTextures, registerCrop, shaded, flat } from './textures';
 import { drawCube, proj, type Cam } from './iso';
 import { buildHub } from './hub';
-import { drawEnt, type Ent } from './chars';
+import { buildBaker, buildStokeOut, buildStokeIn } from './scenes';
+import { drawEnt, makeEnt, type Ent } from './chars';
 import type { Scene, Hotspot } from './scene';
+import { Engine } from './engine';
+import { Ui } from './ui';
+import { ensureAudio, play } from './audio';
+import type { Beat, ActorSpec } from './story';
 
 const U = 34; // base pixels per world unit at zoom 1
 const ZOOM_MIN = 0.45;
@@ -89,6 +94,109 @@ function clampCam(): void {
   cam.x = Math.min(Math.max(cam.x, W * 0.25 - midX), W * 0.75 - midX);
   cam.y = Math.min(Math.max(cam.y, H * 0.25 - midY), H * 0.75 - midY);
 }
+
+// ---- story layer ----------------------------------------------------------
+const SAVE_KEY = 'asb16';
+interface Save {
+  beat: string;
+  journal: string[];
+  picks: string[];
+}
+function loadSave(): Save | null {
+  try {
+    const s = localStorage.getItem(SAVE_KEY);
+    return s === null ? null : (JSON.parse(s) as Save);
+  } catch {
+    return null;
+  }
+}
+function writeSave(beat: string): void {
+  try {
+    const save: Save = { beat, journal: engine.journal, picks: engine.picks };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  } catch {
+    /* private mode: the case simply is not saved */
+  }
+}
+
+const builders: Record<string, () => Scene> = {
+  hub: buildHub,
+  baker: buildBaker,
+  'stoke-out': buildStokeOut,
+  'stoke-in': buildStokeIn,
+  vigil: buildStokeIn, // round 4: dedicated night scene
+  reveal: buildStokeIn, // round 4: Dr. Roylot's room
+};
+
+function actorsToEnts(actors: readonly ActorSpec[]): Ent[] {
+  return actors.map((a) => {
+    const e = makeEnt(a.id, a.x, a.y, a.face, a.robe, a.dark, a.acc ?? [], a.kind ?? 'villager');
+    e.scale = a.scale ?? 1;
+    return e;
+  });
+}
+
+const ui = new Ui({
+  onAdvance: () => {
+    ensureAudio();
+    engine.advance();
+  },
+  onPick: (i) => {
+    ensureAudio();
+    engine.pick(i);
+  },
+  onCardButton: (resume) => {
+    ensureAudio();
+    if (resume) {
+      const s = loadSave();
+      if (s !== null) {
+        engine.resume(s.beat, s.journal, s.picks);
+        return;
+      }
+    }
+    engine.cardAction(false);
+  },
+});
+
+const engine = new Engine({
+  onBeat: (b: Beat) => {
+    if (b.scene !== 'none') {
+      const mk = builders[b.scene];
+      if (mk !== undefined) {
+        current = mk();
+        scenes.set(current.id, current);
+        centerCam(current, current.zoom);
+      }
+      current.ents = actorsToEnts(b.actors ?? []);
+    }
+    writeSave(b.id);
+  },
+  onLine: (l) => {
+    ui.showLine(l.who, l.text);
+    if (l.sfx !== undefined) play(l.sfx);
+  },
+  onChoices: (c) => {
+    if (c === null) ui.hideAll();
+    else ui.showChoices(c);
+  },
+  onJournal: (j) => {
+    ui.setJournal(j.length);
+    writeSave(engine.beatId);
+  },
+  onCard: (c) => {
+    if (c === null) {
+      ui.hideAll();
+      current = buildHub();
+      scenes.set(current.id, current);
+      centerCam(current, current.zoom);
+      return;
+    }
+    ui.showCard({
+      ...c,
+      resume: loadSave() !== null && c.title.startsWith('The Adventure'),
+    });
+  },
+});
 
 // ---- ambient simulation -------------------------------------------------
 function stepEnt(e: Ent, dt: number): void {
@@ -224,6 +332,7 @@ function hotspotAt(x: number, y: number): Hotspot | null {
 }
 
 canvas.addEventListener('pointerdown', (ev) => {
+  ensureAudio();
   canvas.setPointerCapture?.(ev.pointerId);
   const p = localXY(ev);
   pointers.set(ev.pointerId, p);
@@ -274,6 +383,11 @@ function endPointer(ev: PointerEvent): void {
   canvas.classList.remove('dragging');
   if (pointers.size > 0 || wasDragged) return;
   const p = localXY(ev);
+  if (ui.dlg.classList.contains('show')) {
+    ensureAudio();
+    engine.advance();
+    return;
+  }
   const h = hotspotAt(p.x, p.y);
   if (h !== null) visit(h);
 }
@@ -314,10 +428,18 @@ function visit(h: Hotspot): void {
 
 // ---- boot ------------------------------------------------------------------
 async function boot(): Promise<void> {
-  const names = collectNames(current);
+  // every scene's textures, not just the hub's: a face whose texture never
+  // loaded draws nothing, which reads as a hole in the wall.
+  const all = new Set<string>(collectNames(current));
+  for (const mk of Object.values(builders)) {
+    for (const n of collectNames(mk())) all.add(n);
+  }
   // the face crops are cut from the full skins, so those must load too
-  names.push('villager_base', 'villager_librarian', 'villager_nitwit', 'villager_cleric');
-  await loadTextures(names);
+  all.add('villager_base');
+  all.add('villager_librarian');
+  all.add('villager_nitwit');
+  all.add('villager_cleric');
+  await loadTextures([...all]);
   // exact villager faces, cropped from the real skins (see tools/ script)
   registerCrop('face_base', 'villager_base', 8, 10, 8, 8);
   registerCrop('face_librarian', 'villager_librarian', 8, 10, 8, 8);
@@ -345,7 +467,21 @@ async function boot(): Promise<void> {
     const h = current.hotspots.find((q) => q.id === id);
     if (h !== undefined) visit(h);
   },
+  advance(): void {
+    engine.advance();
+  },
+  pick(i: number): void {
+    engine.pick(i);
+  },
+  beat(): string {
+    return engine.beatId;
+  },
+  journal(): string[] {
+    return [...engine.journal];
+  },
 };
+
+engine.start('title');
 
 boot().catch((e: unknown) => {
   bootEl.textContent = `boot failed: ${e instanceof Error ? e.message : String(e)}`;
