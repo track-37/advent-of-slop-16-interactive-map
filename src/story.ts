@@ -155,7 +155,7 @@ export const STORY: Record<string, Beat> = {
             { who: 'Watson', text: 'Tea, madam? It is barely seven.' },
             {
               who: 'Holmes',
-              text: 'Tea will not keep, Watson, and neither will she. Fear keeps. Ask her what frightens her.',
+              text: 'There is no time for tea, Watson, and none for her nerve to settle. Ask her what frightens her, quickly.',
             },
             { who: 'NARR', text: 'She does. The rest goes as it should have gone.' },
           ],
@@ -172,43 +172,52 @@ export const STORY: Record<string, Beat> = {
     lines: [
       {
         who: NARR,
-        text: 'The visitor comes at four o’clock: a very tall man in a clerk’s purple robe, ink of the brewing stand on his cuffs, and a reptile-house smell about him.',
+        text: 'The visitor does not knock: the door is dashed open and a huge man frames himself in it, his top-hat brushing the crossbar, a hunting-crop swinging in his hand. His breadth seems to span the doorway from side to side.',
         sfx: 'knock',
       },
       {
         who: 'Dr. Roylott',
-        text: 'I understand, Mr. Holmes, that you are interfering. You may go far enough.',
+        text: 'Which of you is Holmes? I am Dr. Grimesby Roylott, of Stoke Moran.',
       },
+      { who: 'Holmes', text: 'Pray take a seat.' },
       {
-        who: 'Holmes',
-        text: 'Sit down, doctor. You are the last man I expected in my parlour, and the first I wished to question.',
+        who: 'Dr. Roylott',
+        text: 'I will do nothing of the kind. What has my stepdaughter been saying to you?',
       },
     ],
     choice: {
-      prompt: 'How does Holmes answer the threat?',
+      prompt: 'Roylott bears down on the room. How does Holmes answer?',
       options: [
         {
-          label: 'Stand firm: “I shall certainly interfere.”',
+          label: 'Deflect, blandly: “But I have heard that the crocuses promise well.”',
           ok: true,
           lines: [
-            { who: 'Dr. Roylott', text: 'You have crossed me twice, Mr. Holmes. You may go far enough.', sfx: 'sting' },
+            {
+              who: 'Dr. Roylott',
+              text: 'Ha! You put me off, do you? I know you, you scoundrel! You are Holmes, the meddler! Holmes, the busybody!',
+              sfx: 'sting',
+            },
             {
               who: 'Holmes',
-              text: 'Hah! I think I have him on the run now. Watson, you heard that cry? That is the cry of a man who fears an inquiry.',
+              text: 'The crocuses, doctor — now that you have finished shouting. A man who shouts has something to hide.',
+            },
+            {
+              who: 'Dr. Roylott',
+              text: 'This is not over, Mr. Holmes. I shall remember it.',
             },
           ],
-          journal: 'Roylott threatens but cannot forbid: he fears what Holmes will find at Stoke Moran.',
+          journal: 'Roylott shouts but cannot forbid: he fears what Holmes will find at Stoke Moran.',
         },
         {
-          label: 'Let Watson put the law to him',
+          label: 'Let Watson rise and put the law to him',
           lines: [
-            { who: 'Watson', text: 'The law, sir, has —' },
+            { who: 'Watson', text: 'Sir — the law has something to say to a man who breaks down doors —' },
             {
               who: 'Dr. Roylott',
               text: 'The law! I am no man’s law, sir. I am a Roylott of Stoke Moran, and I answer to no man.',
               sfx: 'sting',
             },
-            { who: 'Holmes', text: 'Watson. Tea was better.' },
+            { who: 'Holmes', text: 'Watson. Sit down. As I was saying: the crocuses promise well.' },
           ],
         },
       ],
@@ -228,7 +237,7 @@ export const STORY: Record<string, Beat> = {
       },
       {
         who: 'Holmes',
-        text: 'The investments have fallen. What is left is two hundred and fifty a year to each daughter if she marry — and nothing at all to the stepfather unless they stay single.',
+        text: 'I have seen the will of the deceased wife. The total income was near eleven hundred at her death; the fall in agricultural prices has cut it to seven hundred and fifty. Each daughter can claim two hundred and fifty a year in case of marriage: one marriage cripples him, two would leave him a pittance.',
       },
     ],
     choice: {
@@ -240,12 +249,11 @@ export const STORY: Record<string, Beat> = {
           lines: [
             {
               who: 'Holmes',
-              text: 'A man who needs his daughters unmarried will do anything to keep them so — including importing a swamp adder from India, which kills within ten seconds of a bite.',
+              text: 'A man who needs his daughters unmarried will do anything to keep them so — and he has the very strongest motives for standing in the way of anything of the sort.',
             },
-            { who: 'Watson', text: 'Palmer and Pritchard, sir?' },
             {
               who: 'Holmes',
-              text: 'Doctors who go wrong are the first of criminals. They have nerve, and they have knowledge.',
+              text: 'When a doctor does go wrong he is the first of criminals. He has nerve, and he has knowledge. Palmer and Pritchard were among the heads of their profession; this man strikes deeper still.',
             },
             { who: 'Holmes', text: 'Take the nine o’clock, Watson. We go to Stoke Moran.' },
           ],
@@ -255,7 +263,7 @@ export const STORY: Record<string, Beat> = {
         {
           label: 'Ask Watson what he makes of it',
           lines: [
-            { who: 'Watson', text: 'I make of it nothing, sir. I am a doctor, not an accountant.' },
+            { who: 'Watson', text: 'I make nothing of it, sir. I am a doctor, not an accountant.' },
             {
               who: 'Holmes',
               text: 'Nor am I an accountant, Watson — but the will reads like one: 250 a year to each daughter on marriage, and nothing to Roylott unless they never marry.',
@@ -281,7 +289,7 @@ export const STORY: Record<string, Beat> = {
     lines: [
       {
         who: NARR,
-        text: 'Stoke Moran: a stone manor on its hill, scaffolding against the end wall that has been “under repair” this long month. No workmen anywhere.',
+        text: 'Stoke Moran: a stone manor on its hill, scaffolding against the end wall that has been “under repair” for a month past. No workmen anywhere.',
       },
       {
         who: 'Dr. Roylott',
@@ -316,7 +324,7 @@ export const STORY: Record<string, Beat> = {
           ],
         },
         {
-          label: 'Slip into Julia’s old room tonight, unasked',
+          label: 'Slip into Julia’s old room unasked, before the walk',
           lines: [
             {
               who: NARR,
@@ -325,7 +333,7 @@ export const STORY: Record<string, Beat> = {
             },
             {
               who: 'Holmes',
-              text: 'Consulting the plan was wiser than consulting the door, Watson. We walk them in daylight, and we watch by night.',
+              text: 'The plan, Watson, not the door: we walk the rooms in daylight, and we watch by night.',
             },
           ],
         },
@@ -365,11 +373,11 @@ export const STORY: Record<string, Beat> = {
           lines: [
             {
               who: 'Watson',
-              text: 'The bed, sir — it cannot be moved, so nothing can frighten her off it.',
+              text: 'The bed, sir — bolted to the floor. She cannot shift an inch in the night.',
             },
             {
               who: 'Holmes',
-              text: 'Half of it, Watson. The bed, the dead cord and the hole are one story: something comes down that cord to the pillow, and the sleeper cannot shift an inch to avoid it.',
+              text: 'Half of it, Watson. The bed, the dead cord and the hole are one story: something comes down that cord to the pillow, and the sleeper is exactly where it wants her.',
             },
           ],
         },
@@ -383,7 +391,7 @@ export const STORY: Record<string, Beat> = {
             },
             {
               who: 'Holmes',
-              text: 'What comes down is not a ghost, Watson. Ghosts do not smell of burning oil and heated metal.',
+              text: 'What comes down is not a ghost, Watson. Ghosts do not travel by cord and ventilator.',
             },
           ],
           journal:
@@ -426,7 +434,7 @@ export const STORY: Record<string, Beat> = {
             'Plan: Helen signals from the middle window and sleeps in the empty end room; Holmes and Watson watch in the danger room, without light.',
         },
         {
-          label: 'Hide in Roylot’s room instead and ambush him',
+          label: 'Hide in Roylott’s room instead and ambush him',
           lines: [
             {
               who: NARR,
@@ -553,7 +561,7 @@ export const STORY: Record<string, Beat> = {
     lines: [
       {
         who: NARR,
-        text: 'Roylot’s room: a dark lantern on the table, its shutter half open, a brilliant beam upon the iron safe — door ajar. The doctor sits in his grey dressing gown, red slippers, the short stock with the long lash across his lap, chin cocked, eyes fixed on the corner of the ceiling.',
+        text: 'Roylott’s room: a dark lantern on the table, its shutter half open, a brilliant beam upon the iron safe — door ajar. The doctor sits in his grey dressing gown and red slippers, a long lash across his lap, chin cocked, eyes fixed on the corner of the ceiling.',
         sfx: 'click',
       },
       {
@@ -567,7 +575,7 @@ export const STORY: Record<string, Beat> = {
       },
       {
         who: 'Holmes',
-        text: 'The swamp adder. The deadliest snake in India. He has died within ten seconds of being bitten.',
+        text: 'The swamp adder. The deadliest snake in India. Roylott has died within ten seconds of being bitten.',
       },
     ],
     choice: {

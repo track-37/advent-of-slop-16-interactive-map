@@ -51,13 +51,18 @@ pnpm build    # typecheck + build to dist/; must pass before a push
 ## How it was made
 
 - **Agent:** OpenCode. **Model:** Qwen4 35B A3B (Basalt NVFP4).
-- **Tokens** (session `ses_d7f6c1927ffeI3b2oKhzH019cv`, as of the final push):
-  181,029 in / 173,058 out / 0 reasoning / 17,550,176 cache-read.
+- **Tokens** (session `ses_d7f6c1927ffeI3b2oKhzH019cv`, as of the round-8 push):
+  750,518 in / 449,223 out / 0 reasoning / 70,323,209 cache-read. The village-research
+  child session `ses_d7f68f9f7ffevOEDY763qUojmb` adds 412,533 in / 96,522 out /
+  9,011,656 cache-read.
 - **Shape of it:** one canvas, no runtime dependencies. A 2:1 dimetric voxel renderer
-  (`src/iso.ts`) draws every visible cube face as a single affine `drawImage` of the 16×16
-  texture, painter-sorted by `x+y+z`; interiors are cutaway rooms; night is a darkness sheet
-  with radial holes punched where the lights are. Characters are villager-shaped billboards
-  whose heads are the exact face crop (unibrow, nose, no mouth) from the real skins.
+  (`src/iso.ts`) draws every visible cube face with the 16×16 texture tiled per world unit
+  (one pattern fill per face), painter-sorted by unit-cube `x+y+z` — integer boxes are
+  expanded to unit cubes at build time so the sort is exact; non-full blocks (torch, crop,
+  flower, cobweb, bell) are sprite billboards cropped to their model's uv rect. Interiors are
+  cutaway rooms; night is a darkness sheet with radial holes punched where the lights are.
+  Characters are villager-shaped billboards whose heads are the exact face crop (unibrow,
+  nose, no mouth) from the real skins.
   `src/engine.ts` runs the beats; `src/story.ts` holds the script; `src/ui.ts` the dialog,
   the stone-button A/B choices and the cards.
 - **Rounds:** 1 metadata · 2 engine + hub map · 3 story engine + Baker Lane and Stoke Moran ·

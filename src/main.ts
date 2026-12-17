@@ -91,7 +91,9 @@ function centerCam(sc: Scene, zoom: number): void {
 }
 centerCam(current, current.zoom);
 
+let camClamp = true;
 function clampCam(): void {
+  if (!camClamp) return;
   // keep the projected world centre inside the middle half of the viewport:
   // panning stays possible, the map can never be thrown off screen.
   const [x0, y0, x1, y1] = current.bounds;
@@ -279,12 +281,41 @@ function frame(now: number): void {
       shaded(name, face);
     const q = new URLSearchParams(location.search);
     for (const c of current.cubes) {
+      // sprites get a billboard job below, never a cube job: drawing both
+      // painted the torch glyph once per face as well as once as the glyph.
+      if (c.shape === 'sprite') continue;
       const cube = c;
       jobs.push({
         k: cube.x + cube.y + cube.z,
         cube: true,
         c: cube,
         fn: () => drawCube(ctx, cam, U, cube, shadedFn),
+      });
+    }
+    for (const c of current.cubes) {
+      if (c.shape !== 'sprite') continue;
+      const cube = c;
+      jobs.push({
+        k: cube.x + cube.y + cube.z + 0.45,
+        cube: false,
+        fn: () => {
+          const img = flat(cube.tex.top ?? cube.tex.left ?? cube.tex.right ?? '');
+          if (img === null) return;
+          const p = proj(cube.x + 0.5, cube.y + 0.5, cube.z + 0.5, U, cam);
+          const s = 0.95 * U * cam.zoom;
+          const src = cube.src;
+          const sw = src === undefined ? 16 : src[2];
+          const sh = src === undefined ? 16 : src[3];
+          const dw = (s * sw) / 16;
+          const dh = (s * sh) / 16;
+          ctx.imageSmoothingEnabled = false;
+          // A cropped sprite (lantern: the model's uv rect, not the whole
+          // sheet) is bottom-anchored like the block it stands on; a full
+          // 16x16 sprite draws as-is, its glyph already placed by the
+          // texture's own transparent ground.
+          const dy = src === undefined ? p.sy - dh / 2 : p.sy + s / 2 - dh;
+          ctx.drawImage(img, src === undefined ? 0 : src[0], src === undefined ? 0 : src[1], sw, sh, p.sx - dw / 2, dy, dw, dh);
+        },
       });
     }
     for (const e of current.ents) {
@@ -614,6 +645,36 @@ async function boot(): Promise<void> {
   },
   setZoom(z: number): void {
     cam.zoom = Math.min(Math.max(z, ZOOM_MIN), ZOOM_MAX);
+  },
+  setScene(id: string): void {
+    const mk = builders[id];
+    if (mk !== undefined) {
+      current = mk();
+      centerCam(current, current.zoom);
+    }
+  },
+  noClamp(on: boolean): void {
+    camClamp = on;
+  },
+  setCam(wx: number, wy: number, wz: number, z: number): void {
+    fly = null;
+    cam.zoom = Math.min(Math.max(z, ZOOM_MIN), ZOOM_MAX);
+    cam.x = W / 2 - (wx - wy) * U * cam.zoom;
+    cam.y = H / 2 - ((wx + wy) * 0.5 - wz) * U * cam.zoom;
+  },
+  cubesIn(x0: number, y0: number, x1: number, y1: number): Array<Record<string, unknown>> {
+    return current.cubes
+      .filter((c) => c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1)
+      .map((c) => ({
+        x: c.x,
+        y: c.y,
+        z: c.z,
+        w: c.w,
+        d: c.d,
+        h: c.h,
+        t: c.tex.top ?? c.tex.left ?? c.tex.right ?? '',
+        s: c.shape ?? '',
+      }));
   },
   hasTex(n: string): boolean {
     return hasTexture(n);

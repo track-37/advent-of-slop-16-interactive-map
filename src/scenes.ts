@@ -84,8 +84,22 @@ export function buildStokeOut(): Scene {
   }
   for (let i = 10; i < 16; i++) box(cubes, i, 7, -1, 1, 1, 1, 'dirt_path_top', 'dirt_path_side');
   manor(cubes, 13, 1);
-  box(cubes, 12, 6, 0, 1, 1, 1, 'poppy', 'poppy');
-  box(cubes, 11, 5, 0, 1, 1, 1, 'dandelion', 'dandelion');
+  // flowers are sprite blocks, not cubes
+  for (const [fx, fy, ftex] of [
+    [12, 6, 'poppy'],
+    [11, 5, 'dandelion'],
+  ] as Array<[number, number, string]>) {
+    cubes.push({
+      x: fx,
+      y: fy,
+      z: 0,
+      w: 1,
+      d: 1,
+      h: 1,
+      tex: { top: ftex, left: ftex, right: ftex },
+      shape: 'sprite',
+    });
+  }
   return {
     id: 'stoke-out',
     cubes,
@@ -105,18 +119,46 @@ export function buildVigil(): Scene {
   // Holmes's, turned down, not Watson's.
   room(cubes, 0, 0, 6, 5, 'dark_oak_planks', 'stone_bricks', (x, y, z) => {
     if (y === 0 && x === 3 && z >= 1 && z <= 2) {
-      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' } };
+      return {
+        x,
+        y,
+        z,
+        w: 1,
+        d: 1,
+        h: 1,
+        tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' },
+        shape: 'sprite',
+      };
     }
     return null;
   });
-  box(cubes, 0, 3, 0, 2, 1, 1, 'red_wool', 'red_wool');
-  box(cubes, 0, 2, 0, 1, 1, 1, 'white_wool', 'white_wool');
-  box(cubes, 2, 2, 2, 1, 1, 1, 'iron_chain', 'iron_chain');
-  box(cubes, 2, 2, 1, 1, 1, 1, 'iron_chain', 'iron_chain');
+  box(cubes, 1, 3, 0, 2, 1, 1, 'red_wool', 'red_wool');
+  box(cubes, 1, 2, 0, 1, 1, 1, 'white_wool', 'white_wool');
+  for (const z of [1, 2]) {
+    cubes.push({
+      x: 2.39,
+      y: 2.39,
+      z,
+      w: 0.22,
+      d: 0.22,
+      h: 1,
+      tex: { top: 'iron_chain', left: 'iron_chain', right: 'iron_chain' },
+    });
+  }
   box(cubes, 2, 2, 3, 1, 1, 1, 'dark_oak_log', 'dark_oak_log');
-  // the candle table Holmes and Watson keep beside them
+  // the candle table Holmes and Watson keep beside them; the candle is a
+  // torch sprite on top of a log
   box(cubes, 4, 4, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
-  box(cubes, 4, 4, 1, 1, 1, 1, 'torch', 'torch');
+  cubes.push({
+    x: 4,
+    y: 4,
+    z: 1,
+    w: 1,
+    d: 1,
+    h: 1,
+    tex: { top: 'torch', left: 'torch', right: 'torch' },
+    shape: 'sprite',
+  });
   // Watson's chair
   box(cubes, 4, 2, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
   return {
@@ -142,18 +184,48 @@ export function buildReveal(): Scene {
   // and the man in his dressing gown who is not looking at any of it.
   room(cubes, 0, 0, 6, 5, 'dark_oak_planks', 'stone_bricks', (x, y, z) => {
     if (y === 0 && x === 3 && z >= 1 && z <= 2) {
-      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' } };
+      return {
+        x,
+        y,
+        z,
+        w: 1,
+        d: 1,
+        h: 1,
+        tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' },
+        shape: 'sprite',
+      };
     }
     return null;
   });
   box(cubes, 2, 2, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
-  box(cubes, 2, 2, 1, 1, 1, 1, 'lantern', 'lantern');
+  // the dark lantern on the table: a sprite, not a cube. The uv rect is the
+  // one template_lantern.json maps its body to, so the glyph draws at the
+  // block's real 6/16 width instead of stretched across the whole billboard.
+  cubes.push({
+    x: 2,
+    y: 2,
+    z: 1,
+    w: 1,
+    d: 1,
+    h: 1,
+    tex: { top: 'lantern', left: 'lantern', right: 'lantern' },
+    shape: 'sprite',
+    src: [0, 2, 6, 13],
+  });
   // the safe with its door ajar
   box(cubes, 5, 0, 0, 1, 1, 1, 'iron_block', 'iron_block');
   box(cubes, 5, 0, 1, 1, 1, 1, 'iron_trapdoor', 'iron_trapdoor');
   // the chair he sits in, and the saucer of milk behind him by the safe
   box(cubes, 4, 3, 0, 1, 1, 1, 'oak_log_top', 'oak_log');
-  box(cubes, 5, 1, 0, 1, 1, 1, 'white_wool', 'white_wool');
+  cubes.push({
+    x: 5.1,
+    y: 1.1,
+    z: 0,
+    w: 0.8,
+    d: 0.8,
+    h: 0.18,
+    tex: { top: 'white_wool', left: 'white_wool', right: 'white_wool' },
+  });
   return {
     id: 'reveal',
     cubes,
@@ -174,16 +246,34 @@ export function buildStokeIn(): Scene {
   // cobwebbed hole in the back wall, the bell cord hangs from a beam.
   room(cubes, 0, 0, 6, 5, 'dark_oak_planks', 'stone_bricks', (x, y, z) => {
     if (y === 0 && x === 3 && z >= 1 && z <= 2) {
-      return { x, y, z, w: 1, d: 1, h: 1, tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' } };
+      return {
+        x,
+        y,
+        z,
+        w: 1,
+        d: 1,
+        h: 1,
+        tex: { top: 'cobweb', left: 'cobweb', right: 'cobweb' },
+        shape: 'sprite',
+      };
     }
     return null;
   });
-  // the bolted bed: red wool blanket, white wool pillow
-  box(cubes, 0, 3, 0, 2, 1, 1, 'red_wool', 'red_wool');
-  box(cubes, 0, 2, 0, 1, 1, 1, 'white_wool', 'white_wool');
-  // bell cord: iron chain from the beam, connecting to nothing
-  box(cubes, 2, 2, 2, 1, 1, 1, 'iron_chain', 'iron_chain');
-  box(cubes, 2, 2, 1, 1, 1, 1, 'iron_chain', 'iron_chain');
+  // the bolted bed: red wool blanket, white wool pillow — clear of the wall
+  box(cubes, 1, 3, 0, 2, 1, 1, 'red_wool', 'red_wool');
+  box(cubes, 1, 2, 0, 1, 1, 1, 'white_wool', 'white_wool');
+  // bell cord: a thin hanging chain from the beam, connecting to nothing
+  for (const z of [1, 2]) {
+    cubes.push({
+      x: 2.39,
+      y: 2.39,
+      z,
+      w: 0.22,
+      d: 0.22,
+      h: 1,
+      tex: { top: 'iron_chain', left: 'iron_chain', right: 'iron_chain' },
+    });
+  }
   // through the hole: Roylot's room with the safe and the milk saucer
   box(cubes, 3, -1, 0, 1, 1, 1, 'dark_oak_planks', 'dark_oak_planks');
   box(cubes, 3, -1, 1, 1, 1, 1, 'iron_block', 'iron_trapdoor');
